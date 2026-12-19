@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sosiologi Interaktif - Interaksi Sosial | PKBM Halifa</title>
+    <!-- Tailwind CSS CDN untuk styling responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins agar teks bersih, ramah anak, dan mudah dibaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome CDN untuk ikon pendukung -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Pengaturan dasar font dan warna latar */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+
+        /* Animasi perpindahan antar tab (Single Page Application) */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Styling khusus untuk elemen Drag and Drop */
+        .draggable-card {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.25);
+        }
+        .draggable-card.selected-tap {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+        }
+        .dropzone {
+            min-height: 220px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .dropzone.drag-over {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+        }
+
+        /* Scrollbar halus untuk navigasi tab di layar kecil */
+        nav::-webkit-scrollbar {
+            height: 6px;
+        }
+        nav::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER & NAVIGASI UTAMA ==================== -->
+    <header class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-800 text-white shadow-lg sticky top-0 z-50">
+        <!-- Baris Judul & Metadata -->
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-blue-700 p-3 rounded-2xl shadow-md">
+                    <i class="fa-solid fa-users-viewfinder text-2xl md:text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">Sosiologi Interaktif</h1>
+                    <p class="text-blue-100 text-sm md:text-base font-medium">PKBM Halifa • PAKET C (Fase F) Kelas 11</p>
+                </div>
+            </div>
+            <div class="bg-blue-900/60 px-4 py-2 rounded-xl text-sm md:text-base border border-blue-400/30 shadow-inner">
+                <i class="fa-solid fa-book-open mr-2 text-yellow-300"></i>Tema: <strong>Interaksi Sosial</strong>
+            </div>
+        </div>
+
+        <!-- Baris 6 Menu Navigasi Tab SPA -->
+        <nav class="bg-blue-900/40 backdrop-blur-sm border-t border-blue-500/30 overflow-x-auto" aria-label="Menu Utama">
+            <div class="max-w-6xl mx-auto px-2 flex space-x-1 md:space-x-2 py-2" id="nav-tabs">
+                <button onclick="switchTab('home')" data-tab="home" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition bg-white text-blue-800 shadow">
+                    <i class="fa-solid fa-house"></i> Home
+                </button>
+                <button onclick="switchTab('tujuan')" data-tab="tujuan" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition text-blue-100 hover:bg-blue-700/60">
+                    <i class="fa-solid fa-bullseye"></i> Tujuan Pembelajaran
+                </button>
+                <button onclick="switchTab('materi')" data-tab="materi" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition text-blue-100 hover:bg-blue-700/60">
+                    <i class="fa-solid fa-book"></i> Materi
+                </button>
+                <button onclick="switchTab('kuis')" data-tab="kuis" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition text-blue-100 hover:bg-blue-700/60">
+                    <i class="fa-solid fa-pen-to-square"></i> Kuis Interaktif
+                </button>
+                <button onclick="switchTab('dragdrop')" data-tab="dragdrop" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition text-blue-100 hover:bg-blue-700/60">
+                    <i class="fa-solid fa-hand-pointer"></i> Drag and Drop
+                </button>
+                <button onclick="switchTab('tentang')" data-tab="tentang" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition text-blue-100 hover:bg-blue-700/60">
+                    <i class="fa-solid fa-circle-info"></i> Tentang
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+
+        <!-- 1. TAB HOME -->
+        <section id="tab-home" class="tab-content active">
+            <div class="bg-white rounded-3xl shadow-md overflow-hidden border border-slate-200">
+                <!-- Hero Banner -->
+                <div class="p-8 md:p-12 text-center bg-gradient-to-b from-blue-50 via-white to-white">
+                    <span class="inline-block bg-blue-100 text-blue-800 text-sm md:text-base font-bold px-5 py-2 rounded-full mb-5 shadow-sm">
+                        <i class="fa-solid fa-hand-sparkles mr-1 text-amber-500"></i> Selamat Datang, Siswa Hebat PAKET C PKBM Halifa!
+                    </span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-slate-800 mb-6 leading-tight">
+                        Memahami <span class="text-blue-600">Interaksi Sosial</span> dalam Kehidupan Sehari-hari
+                    </h2>
+                    <p class="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto mb-8 leading-relaxed">
+                        Pernahkah kamu mengobrol dengan teman di kelas, tersenyum kepada tetangga, atau membalas pesan di WhatsApp? Semua itu adalah bagian dari <strong>interaksi sosial</strong>! Yuk, pelajari hubungan timbal balik antarmanusia yang saling memengaruhi perilaku, baik secara langsung (tatap muka) maupun tidak langsung (lewat media atau perantara).
+                    </p>
+                    <!-- Tombol Aksi Cepat -->
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button onclick="switchTab('materi')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg transition transform hover:-translate-y-1 flex items-center gap-2">
+                            <i class="fa-solid fa-rocket"></i> Mulai Belajar Materi
+                        </button>
+                        <button onclick="switchTab('kuis')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg transition transform hover:-translate-y-1 flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> Langsung Coba Kuis
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 3 Kartu Fitur Utama -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-8 bg-slate-50 border-t border-slate-200">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-md transition">
+                        <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-comments text-3xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Bahasa Mudah Dipahami</h3>
+                        <p class="text-slate-600 text-base md:text-lg leading-relaxed">Materi disusun ringkas dengan contoh nyata di lingkungan sekolah, rumah, dan media sosial.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-md transition">
+                        <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-puzzle-piece text-3xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Permainan Drag & Drop</h3>
+                        <p class="text-slate-600 text-base md:text-lg leading-relaxed">Latih pemahamanmu dengan mengelompokkan contoh interaksi langsung & tidak langsung.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-md transition">
+                        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-award text-3xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Kuis Umpan Balik</h3>
+                        <p class="text-slate-600 text-base md:text-lg leading-relaxed">Cek skormu secara langsung lengkap dengan penjelasan untuk setiap jawaban.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TAB TUJUAN PEMBELAJARAN -->
+        <section id="tab-tujuan" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-md p-6 md:p-10 border border-slate-200">
+                <div class="flex items-center gap-3 mb-6 border-b pb-4">
+                    <div class="bg-red-100 text-red-600 p-3 rounded-xl">
+                        <i class="fa-solid fa-bullseye text-2xl md:text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Tujuan Pembelajaran</h2>
+                </div>
+                <p class="text-lg md:text-xl text-slate-600 mb-8 leading-relaxed">
+                    Setelah mempelajari media pembelajaran interaktif ini, siswa <strong>PAKET C (Fase F) Kelas 11 PKBM Halifa</strong> diharapkan mampu:
+                </p>
+                
+                <div class="space-y-4">
+                    <!-- Tujuan 1 -->
+                    <div class="flex items-start gap-4 bg-blue-50 p-5 rounded-2xl border-l-4 border-blue-600">
+                        <span class="bg-blue-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-lg shadow">1</span>
+                        <p class="text-lg md:text-xl text-slate-700 leading-relaxed"><strong>Menjelaskan pengertian interaksi sosial</strong> sebagai hubungan timbal balik antara dua orang atau lebih yang saling memengaruhi perilaku.</p>
+                    </div>
+                    <!-- Tujuan 2 -->
+                    <div class="flex items-start gap-4 bg-emerald-50 p-5 rounded-2xl border-l-4 border-emerald-600">
+                        <span class="bg-emerald-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-lg shadow">2</span>
+                        <p class="text-lg md:text-xl text-slate-700 leading-relaxed"><strong>Mengidentifikasi syarat terjadinya interaksi sosial</strong>, yaitu adanya <em>kontak sosial</em> dan <em>komunikasi</em>.</p>
+                    </div>
+                    <!-- Tujuan 3 -->
+                    <div class="flex items-start gap-4 bg-amber-50 p-5 rounded-2xl border-l-4 border-amber-500">
+                        <span class="bg-amber-500 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-lg shadow">3</span>
+                        <p class="text-lg md:text-xl text-slate-700 leading-relaxed"><strong>Membedakan interaksi sosial langsung (tatap muka)</strong> dan <strong>tidak langsung (menggunakan media/perantara)</strong> dalam kehidupan sehari-hari.</p>
+                    </div>
+                    <!-- Tujuan 4 -->
+                    <div class="flex items-start gap-4 bg-purple-50 p-5 rounded-2xl border-l-4 border-purple-600">
+                        <span class="bg-purple-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-lg shadow">4</span>
+                        <p class="text-lg md:text-xl text-slate-700 leading-relaxed"><strong>Menganalisis contoh bentuk interaksi sosial</strong> asosiatif (mengarah pada persatuan) dan disosiatif (mengarah pada persaingan/perpecahan).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TAB MATERI -->
+        <section id="tab-materi" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-md p-6 md:p-10 border border-slate-200 space-y-10">
+                <div class="flex items-center gap-3 border-b pb-4">
+                    <div class="bg-blue-100 text-blue-600 p-3 rounded-xl">
+                        <i class="fa-solid fa-book-open-reader text-2xl md:text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Materi: Mengenal Interaksi Sosial</h2>
+                </div>
+
+                <!-- A. Pengertian Interaksi Sosial -->
+                <div>
+                    <h3 class="text-xl md:text-2xl font-bold text-blue-700 mb-4">A. Pengertian Interaksi Sosial</h3>
+                    <div class="bg-blue-50 p-6 rounded-2xl text-lg md:text-xl text-slate-700 leading-relaxed border border-blue-100">
+                        <p class="mb-4">
+                            <strong>Interaksi sosial</strong> adalah hubungan timbal balik (aksi dan reaksi) antara dua orang atau lebih yang saling memengaruhi perilaku satu sama lain. Interaksi ini terbagi menjadi tiga jenis:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-blue-100">
+                                <p class="font-bold text-blue-800 mb-1"><i class="fa-solid fa-user-friends mr-2"></i>Individu & Individu</p>
+                                <p class="text-base text-slate-600">Contoh: Budi menyapa Siti dan Siti membalas sapaan Budi.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-blue-100">
+                                <p class="font-bold text-blue-800 mb-1"><i class="fa-solid fa-chalkboard-user mr-2"></i>Individu & Kelompok</p>
+                                <p class="text-base text-slate-600">Contoh: Tutor Sosiologi sedang menjelaskan materi kepada siswa Kelas 11.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-sm border border-blue-100">
+                                <p class="font-bold text-blue-800 mb-1"><i class="fa-solid fa-people-group mr-2"></i>Kelompok & Kelompok</p>
+                                <p class="text-base text-slate-600">Contoh: Tim futsal Kelas 11 bertanding melawan tim futsal Kelas 12.</p>
+                            </div>
+                        </div>
+                        <p class="text-base md:text-lg text-blue-900 bg-blue-100 p-4 rounded-xl">
+                            <i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i>
+                            <strong>Ingat ya!</strong> Jika tidak ada respons atau balasan dari pihak lain, maka belum bisa disebut interaksi sosial.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- B. Syarat Terjadinya Interaksi Sosial -->
+                <div>
+                    <h3 class="text-xl md:text-2xl font-bold text-blue-700 mb-4">B. Syarat Terjadinya Interaksi Sosial</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                            <div class="flex items-center gap-3 mb-3">
+                                <i class="fa-solid fa-handshake text-3xl text-emerald-600"></i>
+                                <h4 class="text-xl font-bold text-slate-800">1. Kontak Sosial</h4>
+                            </div>
+                            <p class="text-lg text-slate-600 mb-3">Hubungan atau sentuhan sosial antar pihak. Kontak sosial terbagi menjadi dua:</p>
+                            <ul class="space-y-3 text-lg text-slate-700">
+                                <li class="bg-white p-3 rounded-xl border border-slate-100">
+                                    <strong class="text-emerald-700"><i class="fa-solid fa-face-smile mr-1"></i> Langsung (Primer):</strong> Bertemu tatap muka secara langsung. Contoh: berjabat tangan, mengobrol di kelas, tersenyum saat berpapasan.
+                                </li>
+                                <li class="bg-white p-3 rounded-xl border border-slate-100">
+                                    <strong class="text-blue-700"><i class="fa-solid fa-mobile-screen mr-1"></i> Tidak Langsung (Sekunder):</strong> Menggunakan media atau perantara. Contoh: menelepon, berkirim pesan WhatsApp, menulis surat, atau titip pesan lewat teman.
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                            <div class="flex items-center gap-3 mb-3">
+                                <i class="fa-solid fa-comment-dots text-3xl text-indigo-600"></i>
+                                <h4 class="text-xl font-bold text-slate-800">2. Komunikasi</h4>
+                            </div>
+                            <p class="text-lg text-slate-600 mb-3">Proses penyampaian pesan dan pemberian makna atau tanggapan antara dua pihak.</p>
+                            <ul class="space-y-3 text-lg text-slate-700">
+                                <li class="bg-white p-3 rounded-xl border border-slate-100">
+                                    <strong class="text-indigo-700">Pengirim (Komunikator):</strong> Orang yang menyampaikan pesan/ide.
+                                </li>
+                                <li class="bg-white p-3 rounded-xl border border-slate-100">
+                                    <strong class="text-indigo-700">Penerima (Komunikan):</strong> Orang yang menerima dan memahami pesan.
+                                </li>
+                                <li class="bg-white p-3 rounded-xl border border-slate-100">
+                                    <strong class="text-indigo-700">Umpan Balik (Feedback):</strong> Tanggapan atau balasan dari penerima pesan.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C. Bentuk-Bentuk Interaksi Sosial -->
+                <div>
+                    <h3 class="text-xl md:text-2xl font-bold text-blue-700 mb-4">C. Bentuk-Bentuk Interaksi Sosial</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Asosiatif -->
+                        <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-200">
+                            <h4 class="text-xl font-bold text-emerald-800 mb-2">
+                                <i class="fa-solid fa-people-carry-box mr-2"></i>Proses Asosiatif (Persatuan)
+                            </h4>
+                            <p class="text-base md:text-lg text-emerald-900 mb-4">Bentuk interaksi yang mengarah pada kerja sama, kerukunan, dan persatuan.</p>
+                            <ul class="space-y-3 text-lg text-slate-700">
+                                <li class="bg-white/80 p-3 rounded-xl"><strong>Kerja Sama:</strong> Gotong royong membersihkan ruang kelas PKBM Halifa bersama-sama.</li>
+                                <li class="bg-white/80 p-3 rounded-xl"><strong>Akomodasi:</strong> Usaha meredakan pertentangan melalui musyawarah atau mufakat.</li>
+                                <li class="bg-white/80 p-3 rounded-xl"><strong>Asimilasi:</strong> Percampuran dua budaya yang menghasilkan budaya baru yang harmonis.</li>
+                            </ul>
+                        </div>
+                        <!-- Disosiatif -->
+                        <div class="bg-rose-50 p-6 rounded-2xl border border-rose-200">
+                            <h4 class="text-xl font-bold text-rose-800 mb-2">
+                                <i class="fa-solid fa-bolt mr-2"></i>Proses Disosiatif (Persaingan/Konflik)
+                            </h4>
+                            <p class="text-base md:text-lg text-rose-900 mb-4">Bentuk interaksi yang mengarah pada persaingan atau pertentangan antar pihak.</p>
+                            <ul class="space-y-3 text-lg text-slate-700">
+                                <li class="bg-white/80 p-3 rounded-xl"><strong>Persaingan (Kompetisi):</strong> Berlomba dengan sehat meraih juara dalam lomba cerdas cermat.</li>
+                                <li class="bg-white/80 p-3 rounded-xl"><strong>Kontravensi:</strong> Sikap tidak suka secara tersembunyi atau menentang rencana diam-diam.</li>
+                                <li class="bg-white/80 p-3 rounded-xl"><strong>Konflik (Pertentangan):</strong> Perdebatan atau perselisihan karena perbedaan pendapat yang tajam.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TAB KUIS INTERAKTIF -->
+        <section id="tab-kuis" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-md p-6 md:p-10 border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-6 gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-emerald-100 text-emerald-600 p-3 rounded-xl">
+                            <i class="fa-solid fa-clipboard-question text-2xl md:text-3xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Kuis Interaktif</h2>
+                            <p class="text-slate-600 text-base md:text-lg">Pilih jawaban yang paling tepat dari 5 soal berikut!</p>
+                        </div>
+                    </div>
+                    <!-- Indikator Skor -->
+                    <div class="bg-blue-50 border border-blue-200 px-5 py-2.5 rounded-2xl flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-500 text-xl"></i>
+                        <span class="text-lg font-bold text-blue-900">Skor: <span id="quiz-score">0</span> / 5</span>
+                    </div>
+                </div>
+
+                <!-- Kontainer Soal Kuis (diisi otomatis oleh JavaScript) -->
+                <div id="quiz-container" class="space-y-6"></div>
+
+                <!-- Hasil Akhir & Tombol Ulangi Kuis -->
+                <div class="mt-8 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div id="quiz-summary" class="text-lg font-semibold text-slate-700">
+                        Jawab semua soal untuk melihat hasil belajarmu!
+                    </div>
+                    <button onclick="resetQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl text-lg shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TAB DRAG AND DROP -->
+        <section id="tab-dragdrop" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-md p-6 md:p-10 border border-slate-200">
+                <div class="flex items-center gap-3 border-b pb-4 mb-4">
+                    <div class="bg-amber-100 text-amber-600 p-3 rounded-xl">
+                        <i class="fa-solid fa-hand-pointer text-2xl md:text-3xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Permainan Drag and Drop</h2>
+                        <p class="text-slate-600 text-base md:text-lg">Kelompokkan 6 contoh kegiatan di bawah ini ke dalam kategori yang sesuai!</p>
+                    </div>
+                </div>
+
+                <!-- Petunjuk Ramah Layar Sentuh -->
+                <div class="bg-blue-50 text-blue-900 p-4 rounded-xl mb-6 text-base md:text-lg border border-blue-100">
+                    <i class="fa-solid fa-circle-info mr-2 text-blue-600"></i>
+                    <strong>Cara Bermain:</strong> Seret (drag) kartu ke kotak kategori yang tepat. Untuk pengguna HP/tablet, kamu juga bisa <strong>ketuk (tap) kartu</strong> lalu <strong>ketuk kotak kategori</strong> tujuannya!
+                </div>
+
+                <!-- Daftar Kartu Sumber (Bank Kartu) -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-slate-700 mb-3"><i class="fa-solid fa-layer-group mr-2 text-slate-500"></i>Kartu Contoh Interaksi:</h3>
+                    <div id="source-zone" class="dropzone bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 min-h-[120px]">
+                        <!-- Kartu akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Dua Zona Kategori Tujuan -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Zona Langsung -->
+                    <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-200">
+                        <h3 class="text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-users"></i> Interaksi Langsung (Tatap Muka)
+                        </h3>
+                        <div id="zone-langsung" data-category="langsung" class="dropzone bg-white/80 border-2 border-dashed border-emerald-400 rounded-xl p-4 space-y-3">
+                            <p class="placeholder-text text-slate-400 text-center py-10 text-base">Letakkan kartu interaksi langsung di sini...</p>
+                        </div>
+                    </div>
+
+                    <!-- Zona Tidak Langsung -->
+                    <div class="bg-indigo-50 rounded-2xl p-4 border-2 border-indigo-200">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-mobile-screen-button"></i> Interaksi Tidak Langsung (Media/Perantara)
+                        </h3>
+                        <div id="zone-tidak-langsung" data-category="tidak-langsung" class="dropzone bg-white/80 border-2 border-dashed border-indigo-400 rounded-xl p-4 space-y-3">
+                            <p class="placeholder-text text-slate-400 text-center py-10 text-base">Letakkan kartu interaksi tidak langsung di sini...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Cek Jawaban & Reset + Umpan Balik -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-6">
+                    <div id="dnd-feedback" class="text-lg font-semibold text-slate-700">
+                        Ayo kelompokkan semua 6 kartu terlebih dahulu!
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="checkDragDrop()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl text-lg shadow transition flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> Cek Jawaban
+                        </button>
+                        <button onclick="resetDragDrop()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl text-lg shadow transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TAB TENTANG -->
+        <section id="tab-tentang" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-md p-6 md:p-10 border border-slate-200 max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                        <i class="fa-solid fa-graduation-cap text-5xl"></i>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Tentang Media Pembelajaran</h2>
+                    <p class="text-lg text-slate-500 mt-1">Profil Pengembang & Informasi Mata Pelajaran</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100 space-y-3">
+                        <h3 class="text-xl font-bold text-blue-800 mb-2"><i class="fa-solid fa-circle-info mr-2"></i>Identitas Media</h3>
+                        <p class="text-lg text-slate-700"><strong>Mata Pelajaran:</strong> Sosiologi</p>
+                        <p class="text-lg text-slate-700"><strong>Jenjang:</strong> PAKET C (Fase F) – Kelas 11</p>
+                        <p class="text-lg text-slate-700"><strong>Materi Utama:</strong> Interaksi Sosial</p>
+                    </div>
+                    <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 space-y-3">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-2"><i class="fa-solid fa-id-card mr-2"></i>Profil Pengembang</h3>
+                        <p class="text-lg text-slate-700"><strong>Nama Pengembang:</strong> Melinda, S.I.P</p>
+                        <p class="text-lg text-slate-700"><strong>Lembaga:</strong> PKBM Halifa</p>
+                        <p class="text-lg text-slate-700"><strong>Peran:</strong> Tutor Sosiologi PAKET C</p>
+                    </div>
+                </div>
+
+                <!-- Pesan Semangat Belajar -->
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-6 rounded-2xl text-center">
+                    <i class="fa-solid fa-heart text-rose-500 text-3xl mb-3"></i>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Pesan Semangat Belajar</h3>
+                    <p class="text-lg md:text-xl text-slate-700 italic leading-relaxed">
+                        "Belajar adalah kunci untuk membuka pintu masa depan yang lebih baik. Teruslah semangat belajar, saling menghargai dalam setiap interaksi sosial, dan jadilah pribadi yang membawa manfaat bagi masyarakat!"
+                    </p>
+                    <p class="text-base font-bold text-amber-800 mt-3">— Melinda, S.I.P (PKBM Halifa)</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-800 text-slate-300 py-5 text-center mt-auto">
+        <div class="max-w-6xl mx-auto px-4">
+            <p class="text-sm md:text-base">
+                &copy; 2026 Media Pembelajaran Sosiologi Interaktif • <strong>PKBM Halifa</strong> • Dikembangkan oleh <strong>Melinda, S.I.P</strong>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== SCRIPT JAVASCRIPT INTERAKTIF ==================== -->
+    <script>
+        /* -----------------------------------------------------------
+         * 1. FUNGSI NAVIGASI TAB SINGLE PAGE APPLICATION (SPA)
+         * ----------------------------------------------------------- */
+        function switchTab(tabId) {
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Tampilkan tab yang dipilih
+            const targetSection = document.getElementById('tab-' + tabId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Perbarui tampilan tombol navigasi (aktif vs tidak aktif)
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition bg-white text-blue-800 shadow';
+                } else {
+                    btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-base md:text-lg whitespace-nowrap transition text-blue-100 hover:bg-blue-700/60';
+                }
+            });
+
+            // Gulir ke atas dengan halus saat berganti tab
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* -----------------------------------------------------------
+         * 2. LOGIKA KUIS INTERAKTIF (5 SOAL PILIHAN GANDA)
+         * ----------------------------------------------------------- */
+        const quizData = [
+            {
+                question: "1. Apa yang dimaksud dengan interaksi sosial?",
+                options: [
+                    "Aktivitas belajar sendiri di dalam kamar tanpa gangguan.",
+                    "Hubungan timbal balik antara dua orang atau lebih yang saling memengaruhi perilaku.",
+                    "Membaca buku pelajaran di perpustakaan secara diam-diam.",
+                    "Menonton televisi sendirian di ruang tamu."
+                ],
+                correct: 1,
+                explanation: "Interaksi sosial selalu melibatkan hubungan timbal balik (aksi dan reaksi) antara dua orang atau lebih."
+            },
+            {
+                question: "2. Dua syarat utama agar interaksi sosial dapat terjadi adalah...",
+                options: [
+                    "Kontak sosial dan komunikasi",
+                    "Persaingan dan konflik",
+                    "Uang dan kekuasaan",
+                    "Buku dan alat tulis"
+                ],
+                correct: 0,
+                explanation: "Tanpa adanya kontak sosial dan komunikasi (termasuk respons/umpan balik), interaksi sosial tidak dapat berlangsung."
+            },
+            {
+                question: "3. Contoh interaksi sosial tidak langsung (sekunder) di bawah ini adalah...",
+                options: [
+                    "Berjabat tangan saat bertemu teman di kelas.",
+                    "Mengobrol langsung di kantin PKBM Halifa.",
+                    "Mengirim pesan tugas kepada tutor melalui aplikasi WhatsApp.",
+                    "Berdiskusi tatap muka dalam kerja kelompok."
+                ],
+                correct: 2,
+                explanation: "Mengirim pesan melalui WhatsApp menggunakan media/perantara sehingga disebut interaksi tidak langsung (sekunder)."
+            },
+            {
+                question: "4. Gotong royong membersihkan ruang kelas bersama-sama termasuk bentuk interaksi sosial...",
+                options: [
+                    "Disosiatif (Konflik)",
+                    "Disosiatif (Persaingan)",
+                    "Asosiatif (Kerja sama)",
+                    "Kontravensi"
+                ],
+                correct: 2,
+                explanation: "Gotong royong adalah bentuk kerja sama yang mengarah pada persatuan (proses asosiatif)."
+            },
+            {
+                question: "5. Ketika tutor menjelaskan materi Sosiologi kepada seluruh siswa di dalam kelas, hal tersebut merupakan interaksi antara...",
+                options: [
+                    "Individu dengan individu",
+                    "Individu dengan kelompok",
+                    "Kelompok dengan kelompok",
+                    "Bukan termasuk interaksi sosial"
+                ],
+                correct: 1,
+                explanation: "Tutor (1 orang/individu) berinteraksi dengan seluruh siswa (kelompok) sehingga disebut interaksi individu dengan kelompok."
+            }
+        ];
+
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        // Fungsi menampilkan seluruh soal kuis ke halaman
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizData.forEach((item, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 p-6 rounded-2xl border border-slate-200';
+                card.id = `question-card-${qIndex}`;
+
+                let optionsHTML = '';
+                item.options.forEach((opt, oIndex) => {
+                    optionsHTML += `
+                        <button onclick="selectAnswer(${qIndex}, ${oIndex})" 
+                                id="q-${qIndex}-opt-${oIndex}"
+                                class="w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 transition text-base md:text-lg font-medium text-slate-700 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center flex-shrink-0 text-sm">${String.fromCharCode(65 + oIndex)}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <h3 class="text-lg md:text-xl font-bold text-slate-800 mb-4">${item.question}</h3>
+                    <div class="space-y-3">${optionsHTML}</div>
+                    <div id="feedback-${qIndex}" class="hidden mt-4 p-4 rounded-xl text-base md:text-lg font-medium"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Fungsi saat siswa memilih salah satu opsi jawaban
+        function selectAnswer(qIndex, selectedOpt) {
+            // Cegah perubahan jika soal sudah dijawab
+            if (userAnswers[qIndex] !== null) return;
+
+            userAnswers[qIndex] = selectedOpt;
+            const correctOpt = quizData[qIndex].correct;
+            const feedbackEl = document.getElementById(`feedback-${qIndex}`);
+
+            // Beri warna pada tombol pilihan
+            quizData[qIndex].options.forEach((_, oIndex) => {
+                const btn = document.getElementById(`q-${qIndex}-opt-${oIndex}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-blue-50', 'hover:border-blue-300');
+
+                if (oIndex === correctOpt) {
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+                } else if (oIndex === selectedOpt && selectedOpt !== correctOpt) {
+                    btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // Tampilkan umpan balik penjelasan
+            feedbackEl.classList.remove('hidden');
+            if (selectedOpt === correctOpt) {
+                feedbackEl.className = 'mt-4 p-4 rounded-xl text-base md:text-lg font-medium bg-emerald-100 text-emerald-900 border border-emerald-200';
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i><strong>Benar!</strong> ${quizData[qIndex].explanation}`;
+            } else {
+                feedbackEl.className = 'mt-4 p-4 rounded-xl text-base md:text-lg font-medium bg-rose-100 text-rose-900 border border-rose-200';
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-2"></i><strong>Kurang tepat.</strong> ${quizData[qIndex].explanation}`;
+            }
+
+            updateQuizScore();
+        }
+
+        // Fungsi menghitung skor sementara dan menampilkan ringkasan akhir
+        function updateQuizScore() {
+            const score = userAnswers.reduce((total, ans, idx) => total + (ans === quizData[idx].correct ? 1 : 0), 0);
+            document.getElementById('quiz-score').textContent = score;
+
+            const answeredCount = userAnswers.filter(ans => ans !== null).length;
+            const summaryEl = document.getElementById('quiz-summary');
+
+            if (answeredCount === quizData.length) {
+                if (score === 5) {
+                    summaryEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-trophy mr-2"></i>Luar biasa! Nilai sempurna ${score}/5!</span>`;
+                } else if (score >= 3) {
+                    summaryEl.innerHTML = `<span class="text-blue-700"><i class="fa-solid fa-thumbs-up mr-2"></i>Bagus sekali! Kamu menjawab benar ${score} dari 5 soal.</span>`;
+                } else {
+                    summaryEl.innerHTML = `<span class="text-amber-700"><i class="fa-solid fa-book-open mr-2"></i>Terus semangat! Skor kamu ${score}/5. Yuk baca lagi materinya.</span>`;
+                }
+            }
+        }
+
+        // Fungsi mengulang kuis dari awal
+        function resetQuiz() {
+            userAnswers = new Array(quizData.length).fill(null);
+            document.getElementById('quiz-score').textContent = '0';
+            document.getElementById('quiz-summary').textContent = 'Jawab semua soal untuk melihat hasil belajarmu!';
+            renderQuiz();
+        }
+
+        /* -----------------------------------------------------------
+         * 3. LOGIKA PERMAINAN DRAG AND DROP (DUKUNG MOUSE & SENTUH/TAP)
+         * ----------------------------------------------------------- */
+        const dndItems = [
+            { id: 'item-1', text: 'Berjabat tangan dan tersenyum saat bertemu teman', category: 'langsung', icon: 'fa-handshake' },
+            { id: 'item-2', text: 'Mengirim pesan WhatsApp ke grup kelas', category: 'tidak-langsung', icon: 'fa-comment-sms' },
+            { id: 'item-3', text: 'Diskusi kelompok tatap muka di ruang kelas', category: 'langsung', icon: 'fa-people-group' },
+            { id: 'item-4', text: 'Menelepon orang tua untuk memberi kabar', category: 'tidak-langsung', icon: 'fa-phone-volume' },
+            { id: 'item-5', text: 'Bertanya langsung kepada tutor saat belajar', category: 'langsung', icon: 'fa-chalkboard-user' },
+            { id: 'item-6', text: 'Mengirim email tugas sekolah kepada guru', category: 'tidak-langsung', icon: 'fa-envelope' }
+        ];
+
+        let selectedCardForTap = null;
+
+        // Fungsi inisialisasi / render ulang kartu Drag and Drop
+        function initDragDrop() {
+            const sourceZone = document.getElementById('source-zone');
+            const zoneLangsung = document.getElementById('zone-langsung');
+            const zoneTidak = document.getElementById('zone-tidak-langsung');
+
+            // Kosongkan zona
+            sourceZone.innerHTML = '';
+            zoneLangsung.innerHTML = '<p class="placeholder-text text-slate-400 text-center py-10 text-base">Letakkan kartu interaksi langsung di sini...</p>';
+            zoneTidak.innerHTML = '<p class="placeholder-text text-slate-400 text-center py-10 text-base">Letakkan kartu interaksi tidak langsung di sini...</p>';
+
+            selectedCardForTap = null;
+
+            // Buat kartu untuk setiap contoh interaksi
+            dndItems.forEach(item => {
+                const card = document.createElement('div');
+                card.id = item.id;
+                card.draggable = true;
+                card.dataset.category = item.category;
+                card.className = 'draggable-card bg-white p-4 rounded-xl border-2 border-slate-200 shadow-sm flex items-center gap-3 text-base font-medium text-slate-800';
+                card.innerHTML = `
+                    <i class="fa-solid ${item.icon} text-blue-600 text-xl flex-shrink-0"></i>
+                    <span>${item.text}</span>
+                `;
+
+                // Event Drag (Desktop)
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.id);
+                    clearTapSelection();
+                });
+
+                // Event Tap/Klik (Ramah HP/Tablet)
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (selectedCardForTap === card) {
+                        clearTapSelection();
+                    } else {
+                        clearTapSelection();
+                        selectedCardForTap = card;
+                        card.classList.add('selected-tap');
+                    }
+                });
+
+                sourceZone.appendChild(card);
+            });
+
+            setupDropzones();
+            document.getElementById('dnd-feedback').textContent = 'Ayo kelompokkan semua 6 kartu terlebih dahulu!';
+        }
+
+        // Hapus sorotan kartu yang dipilih lewat tap
+        function clearTapSelection() {
+            if (selectedCardForTap) {
+                selectedCardForTap.classList.remove('selected-tap');
+                selectedCardForTap = null;
+            }
+        }
+
+        // Siapkan event drop dan tap pada zona kategori
+        function setupDropzones() {
+            const zones = document.querySelectorAll('.dropzone');
+            zones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const cardId = e.dataTransfer.getData('text/plain');
+                    const card = document.getElementById(cardId);
+                    if (card) {
+                        moveCardToZone(card, zone);
+                    }
+                });
+
+                // Dukungan Tap pada zona tujuan
+                zone.addEventListener('click', () => {
+                    if (selectedCardForTap) {
+                        moveCardToZone(selectedCardForTap, zone);
+                        clearTapSelection();
+                    }
+                });
+            });
+        }
+
+        // Pindahkan kartu ke dalam zona dan atur teks placeholder
+        function moveCardToZone(card, zone) {
+            const placeholder = zone.querySelector('.placeholder-text');
+            if (placeholder) placeholder.remove();
+
+            // Hapus tanda benar/salah sebelumnya saat kartu dipindah
+            card.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            card.classList.add('border-slate-200', 'bg-white');
+
+            zone.appendChild(card);
+            updatePlaceholders();
+        }
+
+        // Pastikan placeholder muncul kembali jika zona kosong
+        function updatePlaceholders() {
+            const zoneLangsung = document.getElementById('zone-langsung');
+            const zoneTidak = document.getElementById('zone-tidak-langsung');
+
+            if (zoneLangsung.querySelectorAll('.draggable-card').length === 0 && !zoneLangsung.querySelector('.placeholder-text')) {
+                zoneLangsung.innerHTML = '<p class="placeholder-text text-slate-400 text-center py-10 text-base">Letakkan kartu interaksi langsung di sini...</p>';
+            }
+            if (zoneTidak.querySelectorAll('.draggable-card').length === 0 && !zoneTidak.querySelector('.placeholder-text')) {
+                zoneTidak.innerHTML = '<p class="placeholder-text text-slate-400 text-center py-10 text-base">Letakkan kartu interaksi tidak langsung di sini...</p>';
+            }
+        }
+
+        // Periksa kebenaran jawaban Drag and Drop
+        function checkDragDrop() {
+            const sourceCount = document.getElementById('source-zone').querySelectorAll('.draggable-card').length;
+            const feedback = document.getElementById('dnd-feedback');
+
+            if (sourceCount > 0) {
+                feedback.innerHTML = `<span class="text-amber-600"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Masih ada ${sourceCount} kartu yang belum dikelompokkan. Pindahkan semua kartu terlebih dahulu!</span>`;
+                return;
+            }
+
+            let correctCount = 0;
+            const zones = [
+                document.getElementById('zone-langsung'),
+                document.getElementById('zone-tidak-langsung')
+            ];
+
+            zones.forEach(zone => {
+                const expectedCategory = zone.dataset.category;
+                const cards = zone.querySelectorAll('.draggable-card');
+
+                cards.forEach(card => {
+                    card.classList.remove('border-slate-200', 'bg-white', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                    if (card.dataset.category === expectedCategory) {
+                        card.classList.add('border-emerald-500', 'bg-emerald-50');
+                        correctCount++;
+                    } else {
+                        card.classList.add('border-rose-500', 'bg-rose-50');
+                    }
+                });
+            });
+
+            if (correctCount === dndItems.length) {
+                feedback.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-trophy mr-2"></i>Hebat! Semua ${correctCount}/6 kartu sudah benar!</span>`;
+            } else {
+                feedback.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-circle-info mr-2"></i>Skor kamu ${correctCount}/6. Kartu berwarna merah belum tepat, silakan pindahkan dan cek lagi!</span>`;
+            }
+        }
+
+        // Reset permainan Drag and Drop
+        function resetDragDrop() {
+            initDragDrop();
+        }
+
+        /* -----------------------------------------------------------
+         * 4. INISIALISASI SAAT HALAMAN SELESAI DIMUAT
+         * ----------------------------------------------------------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+            initDragDrop();
+        });
+    </script>
+</body>
+</html>
